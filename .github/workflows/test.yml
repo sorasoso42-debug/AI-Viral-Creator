@@ -1,0 +1,15 @@
+name: AI Viral Creator Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Test AI Viral Creator
+        run: |
+          echo "AI Viral Creator siap"
+          echo "Cloud automation aktif"
+          echo "Budget: Rp 0"
