@@ -1,0 +1,31 @@
+
+name: AI Content Generator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run content engine
+        run: python engine.py
+
+      - name: Save content output
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Content-Plan
+          path: output/content_plan.md
+          retention-days: 7
