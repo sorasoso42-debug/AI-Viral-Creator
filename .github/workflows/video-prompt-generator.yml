@@ -10,6 +10,7 @@ on:
       - 'quality_control.py'
       - 'production_library.py'
       - '.github/workflows/video-prompt-generator.yml'
+      - 'production_dashboard.py'
 
 permissions:
   contents: write
@@ -40,6 +41,9 @@ jobs:
 
       - name: Archive RAKA Production
         run: python production_library.py
+
+      - name: Generate Production Dashboard
+        run: python production_dashboard.py
 
       - name: Save Production Library Permanently
         run: |
