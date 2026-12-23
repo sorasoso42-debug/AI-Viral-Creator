@@ -35,11 +35,11 @@ Opening hook: {hooks[variation]}
 Scene 1 (0-3 seconds):
 Presenter delivers a strong curiosity hook.
 
-Scene 2 (3-7 seconds):
+Scene 2 (3-7 seconds) - PRODUCT INTRODUCTION:
 Show the product clearly with natural hand movements.
 Keep the original product packaging, logo, colors and shape unchanged.
 
-Scene 3 (7-10 seconds):
+Scene 3 (7-10 seconds) - CALL TO ACTION:
 Presenter delivers a natural affiliate call to action.
 
 Visual style: {style}.
