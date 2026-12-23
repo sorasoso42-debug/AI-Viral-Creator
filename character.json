@@ -1,0 +1,26 @@
+{
+  "character_name": "RAKA",
+  "brand_name": "RAKA PILIH",
+  "visual_age": 32,
+  "nationality_style": "Indonesian",
+  "gender_presentation": "Male",
+  "hair": "Short black hair",
+  "outfit": "Plain black t-shirt",
+  "personality": [
+    "Friendly",
+    "Smart",
+    "Humorous",
+    "Honest",
+    "Persuasive"
+  ],
+  "language": "Indonesian",
+  "voice_style": "Natural Indonesian male voice",
+  "content_style": [
+    "Product review",
+    "Problem solution",
+    "Storytelling",
+    "Product demonstration"
+  ],
+  "visual_consistency": true,
+  "disclose_virtual_identity": true
+}
