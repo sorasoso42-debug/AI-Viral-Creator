@@ -1,0 +1,33 @@
+
+name: RAKA AI Video Prompt Generator
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'video_prompt_generator.py'
+      - 'output/video_campaign.json'
+      - '.github/workflows/video-prompt-generator.yml'
+
+jobs:
+  generate-prompts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run RAKA Prompt Generator
+        run: |
+          python video_prompt_generator.py
+
+      - name: Upload RAKA Video Prompts
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAKA-Video-Prompts
+          path: output/prompts/
