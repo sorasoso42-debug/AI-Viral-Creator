@@ -1,4 +1,3 @@
-
 name: RAKA AI Video Prompt Generator
 
 on:
@@ -9,7 +8,11 @@ on:
       - 'video_production.py'
       - 'video_prompt_generator.py'
       - 'quality_control.py'
+      - 'production_library.py'
       - '.github/workflows/video-prompt-generator.yml'
+
+permissions:
+  contents: write
 
 jobs:
   generate-prompts:
@@ -18,6 +21,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -33,6 +38,23 @@ jobs:
       - name: Run RAKA Quality Control
         run: python quality_control.py
 
+      - name: Archive RAKA Production
+        run: python production_library.py
+
+      - name: Save Production Library Permanently
+        run: |
+          git config user.name "RAKA AI Production Bot"
+          git config user.email "raka-ai-bot@users.noreply.github.com"
+
+          git add production_library/
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive RAKA AI Production"
+            git push
+          else
+            echo "No new production archive changes."
+          fi
+
       - name: Upload RAKA Production Results
         uses: actions/upload-artifact@v4
         with:
@@ -40,4 +62,6 @@ jobs:
           path: |
             output/prompts/
             output/quality_report.json
+            production_library/
           if-no-files-found: error
+          retention-days: 90
