@@ -8,6 +8,7 @@ on:
       - 'campaign.json'
       - 'video_production.py'
       - 'video_prompt_generator.py'
+      - 'quality_control.py'
       - '.github/workflows/video-prompt-generator.yml'
 
 jobs:
@@ -29,9 +30,14 @@ jobs:
       - name: Generate Video Prompts
         run: python video_prompt_generator.py
 
-      - name: Upload RAKA Video Prompts
+      - name: Run RAKA Quality Control
+        run: python quality_control.py
+
+      - name: Upload RAKA Production Results
         uses: actions/upload-artifact@v4
         with:
-          name: RAKA-Video-Prompts
-          path: output/prompts/
+          name: RAKA-Production-Results
+          path: |
+            output/prompts/
+            output/quality_report.json
           if-no-files-found: error
