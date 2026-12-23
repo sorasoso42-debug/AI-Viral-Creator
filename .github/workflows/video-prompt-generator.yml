@@ -11,6 +11,7 @@ on:
       - 'production_library.py'
       - '.github/workflows/video-prompt-generator.yml'
       - 'production_dashboard.py'
+      - 'flow_bridge.py'
 
 permissions:
   contents: write
@@ -45,6 +46,9 @@ jobs:
       - name: Generate Production Dashboard
         run: python production_dashboard.py
 
+      - name: Run RAKA AI Flow Bridge
+        run: python flow_bridge.py
+
       - name: Save Production Library Permanently
         run: |
           git config user.name "RAKA AI Production Bot"
@@ -64,6 +68,7 @@ jobs:
         with:
           name: RAKA-Production-Results
           path: |
+            output/flow_bridge/
             output/prompts/
             output/quality_report.json
             production_library/
