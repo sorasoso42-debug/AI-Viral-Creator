@@ -12,6 +12,7 @@ on:
       - '.github/workflows/video-prompt-generator.yml'
       - 'production_dashboard.py'
       - 'flow_bridge.py'
+      - 'video_tracker.py'
 
 permissions:
   contents: write
@@ -49,6 +50,9 @@ jobs:
       - name: Run RAKA AI Flow Bridge
         run: python flow_bridge.py
 
+      - name: Run RAKA AI Video Tracker
+        run: python video_tracker.py
+
       - name: Save Production Library Permanently
         run: |
           git config user.name "RAKA AI Production Bot"
@@ -71,6 +75,8 @@ jobs:
             output/flow_bridge/
             output/prompts/
             output/quality_report.json
+            production_library/
+            output/videos/
             production_library/
           if-no-files-found: error
           retention-days: 90
