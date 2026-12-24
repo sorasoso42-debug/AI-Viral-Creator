@@ -1,0 +1,42 @@
+{
+    "engine": "RAKA AI Flow Bridge",
+    "production_id": "RAKA-20261225-002",
+    "product": "Produk Affiliate Pilihan",
+    "created_at": "2026-12-24T16:12:32.061922+00:00",
+    "total_prompts": 4,
+    "status": "READY_FOR_GOOGLE_FLOW",
+    "prompts": [
+        {
+            "video_number": 1,
+            "filename": "flow_prompt_1.txt",
+            "duration": "10 seconds",
+            "aspect_ratio": "9:16",
+            "resolution": "720p",
+            "status": "READY"
+        },
+        {
+            "video_number": 2,
+            "filename": "flow_prompt_2.txt",
+            "duration": "10 seconds",
+            "aspect_ratio": "9:16",
+            "resolution": "720p",
+            "status": "READY"
+        },
+        {
+            "video_number": 3,
+            "filename": "flow_prompt_3.txt",
+            "duration": "10 seconds",
+            "aspect_ratio": "9:16",
+            "resolution": "720p",
+            "status": "READY"
+        },
+        {
+            "video_number": 4,
+            "filename": "flow_prompt_4.txt",
+            "duration": "10 seconds",
+            "aspect_ratio": "9:16",
+            "resolution": "720p",
+            "status": "READY"
+        }
+    ]
+}
