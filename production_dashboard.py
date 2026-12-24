@@ -1,5 +1,5 @@
-
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -8,17 +8,48 @@ INDEX = LIBRARY / "index.json"
 DASHBOARD = LIBRARY / "index.html"
 
 
+def read_json(path):
+    with open(path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def safe_slug(name):
+    slug = re.sub(r"[^a-zA-Z0-9]+", "-", str(name))
+    return slug.strip("-") or "Unknown-Product"
+
+
 def main():
+    print("RAKA AI PRODUCTION DASHBOARD")
+
     if not INDEX.exists():
-        raise FileNotFoundError("Production Library index.json tidak ditemukan.")
+        raise FileNotFoundError("Production index tidak ditemukan.")
 
-    with open(INDEX, "r", encoding="utf-8") as file:
-        data = json.load(file)
+    index = read_json(INDEX)
+    productions = []
 
-    productions = data.get("productions", [])
+    for item in index.get("productions", []):
+        product = item["product"]
+        production_id = item["production_id"]
 
-    # Mencegah penulisan data JSON merusak elemen script HTML.
-    safe_data = json.dumps(
+        archive = LIBRARY / safe_slug(product) / production_id
+        tracker_file = archive / "video_status.json"
+
+        video_status = {
+            "completed": 0,
+            "pending": 4,
+            "overall_status": "WAITING_FOR_VIDEO"
+        }
+
+        if tracker_file.exists():
+            video_status = read_json(tracker_file)
+
+        record = dict(item)
+        record["video_status"] = video_status
+        productions.append(record)
+
+    total = len(productions)
+
+    data = json.dumps(
         productions, ensure_ascii=False
     ).replace("</", "<\\/")
 
@@ -54,7 +85,7 @@ h1 { margin-bottom: 5px; }
 }
 .stat strong {
     display: block;
-    font-size: 28px;
+    font-size: 27px;
     margin-top: 8px;
 }
 input, select {
@@ -70,7 +101,19 @@ input, select {
 .card { margin-bottom: 12px; }
 .card h3 { overflow-wrap: anywhere; }
 .status { color: #34d399; font-weight: bold; }
-.status.fail { color: #f87171; }
+.pending { color: #fbbf24; }
+.fail { color: #f87171; }
+.progress {
+    height: 9px;
+    background: #334155;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+.bar {
+    height: 100%;
+    background: #10b981;
+}
 .links {
     display: flex;
     flex-wrap: wrap;
@@ -83,22 +126,28 @@ a { color: #7dd3fc; }
 </head>
 <body>
 <main>
-<h1>RAKA AI Production Library</h1>
-<p class="muted">Production History & Quality Control Dashboard</p>
+<h1>RAKA AI Production Dashboard</h1>
+<p class="muted">Production History & Video Tracking</p>
 
 <section class="stats">
 <div class="stat">Total Produksi<strong id="total">0</strong></div>
 <div class="stat">Total Produk<strong id="products">0</strong></div>
 <div class="stat">Total Prompt<strong id="prompts">0</strong></div>
-<div class="stat">QC PASS<strong id="passed">0</strong></div>
+<div class="stat">Video Selesai<strong id="completed">0</strong></div>
+<div class="stat">Video Pending<strong id="pending">0</strong></div>
+<div class="stat">Penyelesaian<strong id="percentage">0%</strong></div>
 </section>
 
 <h2>Riwayat Produksi</h2>
 <input id="search" placeholder="Cari nama produk atau nomor produksi...">
+
 <select id="filter">
-<option value="">Semua Status QC</option>
-<option value="PASS">PASS</option>
-<option value="FAIL">FAIL</option>
+<option value="">Semua Status</option>
+<option value="PASS">QC PASS</option>
+<option value="FAIL">QC FAIL</option>
+<option value="COMPLETED">Video Completed</option>
+<option value="IN_PROGRESS">Video In Progress</option>
+<option value="WAITING_FOR_VIDEO">Waiting for Video</option>
 </select>
 
 <div id="results"></div>
@@ -111,16 +160,28 @@ const data = JSON.parse(
     document.getElementById("production-data").textContent
 );
 
-const uniqueProducts = new Set(data.map(x => x.product));
-const passed = data.filter(
-    x => x.quality_control_status === "PASS"
-).length;
+const products = new Set(data.map(x => x.product));
+
+const completed = data.reduce(
+    (sum, x) => sum + Number(x.video_status.completed || 0), 0
+);
+
+const pending = data.reduce(
+    (sum, x) => sum + Number(x.video_status.pending || 0), 0
+);
+
+const totalVideos = completed + pending;
+const percentage = totalVideos
+    ? Math.round(completed / totalVideos * 100)
+    : 0;
 
 document.getElementById("total").textContent = data.length;
-document.getElementById("products").textContent = uniqueProducts.size;
+document.getElementById("products").textContent = products.size;
 document.getElementById("prompts").textContent =
-    data.reduce((sum, x) => sum + (Number(x.total_prompts) || 0), 0);
-document.getElementById("passed").textContent = passed;
+    data.reduce((sum, x) => sum + Number(x.total_prompts || 0), 0);
+document.getElementById("completed").textContent = completed;
+document.getElementById("pending").textContent = pending;
+document.getElementById("percentage").textContent = percentage + "%";
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -135,18 +196,29 @@ function escapeHTML(value) {
 function render() {
     const query = document.getElementById("search")
         .value.toLowerCase();
-    const status = document.getElementById("filter").value;
 
-    const filtered = data.filter(x =>
-        (String(x.product).toLowerCase().includes(query) ||
-         String(x.production_id).toLowerCase().includes(query)) &&
-        (!status || x.quality_control_status === status)
-    );
+    const filter = document.getElementById("filter").value;
+
+    const filtered = data.filter(x => {
+        const matchesSearch =
+            String(x.product).toLowerCase().includes(query) ||
+            String(x.production_id).toLowerCase().includes(query);
+
+        const videoStatus = x.video_status.overall_status;
+
+        const matchesFilter =
+            !filter ||
+            x.quality_control_status === filter ||
+            videoStatus === filter;
+
+        return matchesSearch && matchesFilter;
+    });
 
     const results = document.getElementById("results");
 
     if (!filtered.length) {
-        results.innerHTML = '<div class="empty">Tidak ada arsip ditemukan.</div>';
+        results.innerHTML =
+            '<div class="empty">Tidak ada arsip ditemukan.</div>';
         return;
     }
 
@@ -155,7 +227,14 @@ function render() {
         const id = escapeHTML(x.production_id);
         const date = escapeHTML(x.created_at);
         const qc = escapeHTML(x.quality_control_status);
-        const count = Number(x.total_prompts) || 0;
+
+        const completed = Number(x.video_status.completed || 0);
+        const pending = Number(x.video_status.pending || 0);
+        const percent = Math.round(completed / 4 * 100);
+
+        const videoStatus = escapeHTML(
+            x.video_status.overall_status
+        );
 
         const slug = String(x.product)
             .replace(/[^a-zA-Z0-9]+/g, "-")
@@ -167,7 +246,7 @@ function render() {
         let links = '<a href="' + base +
             '/qc_report.json">Laporan QC</a>';
 
-        for (let i = 1; i <= count; i++) {
+        for (let i = 1; i <= 4; i++) {
             links += '<a href="' + base +
                 '/prompts/video_prompt_' + i + '.json">Prompt ' + i + '</a>';
         }
@@ -177,10 +256,13 @@ function render() {
             <h3>${id}</h3>
             <p>Produk: ${product}</p>
             <p>Tanggal: ${date}</p>
-            <p>Jumlah prompt: ${count}</p>
-            <p class="status ${qc === 'PASS' ? '' : 'fail'}">
-                QC: ${qc}
-            </p>
+            <p>QC: <span class="status">${qc}</span></p>
+            <p>Video selesai: ${completed}/4</p>
+            <p>Video pending: ${pending}</p>
+            <div class="progress">
+                <div class="bar" style="width:${percent}%"></div>
+            </div>
+            <p>Status video: <strong>${videoStatus}</strong></p>
             <div class="links">${links}</div>
         </article>`;
     }).join("");
@@ -194,15 +276,16 @@ render();
 </html>
 """
 
-    html = html.replace("__DATA__", safe_data)
+    html = html.replace("__DATA__", data)
 
     DASHBOARD.parent.mkdir(parents=True, exist_ok=True)
     DASHBOARD.write_text(html, encoding="utf-8")
 
-    print("RAKA AI PRODUCTION DASHBOARD")
-    print(f"Total productions: {len(productions)}")
-    print(f"Dashboard: {DASHBOARD}")
-    print("Status: SUCCESS")
+    print("==============================")
+    print(f"Total productions: {total}")
+    print(f"Total products: {len(set(x['product'] for x in productions))}")
+    print("Dashboard generated successfully")
+    print(f"Location: {DASHBOARD}")
 
 
 if __name__ == "__main__":
