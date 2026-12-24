@@ -1,8 +1,11 @@
+
 import json
 import re
 import shutil
+import os
 from pathlib import Path
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 # RAKA AI PRODUCTION LIBRARY
 
@@ -13,6 +16,8 @@ QC_FILE = ROOT / "output" / "quality_report.json"
 
 LIBRARY_DIR = ROOT / "production_library"
 INDEX_FILE = LIBRARY_DIR / "index.json"
+
+WITA = ZoneInfo("Asia/Makassar")
 
 
 def read_json(path):
@@ -41,8 +46,20 @@ def get_product_name(prompt):
     return str(product)
 
 
+def get_trigger_type():
+    event = os.environ.get("GITHUB_EVENT_NAME", "manual")
+
+    if event == "schedule":
+        return "scheduled"
+
+    if event == "workflow_dispatch":
+        return "manual"
+
+    return "push"
+
+
 def get_next_production_id():
-    today = datetime.now(timezone.utc).strftime("%Y%m%d")
+    today = datetime.now(WITA).strftime("%Y%m%d")
     pattern = re.compile(rf"^RAKA-{today}-(\d+)$")
 
     highest = 0
@@ -120,12 +137,14 @@ def main():
     )
 
     status = qc_report.get("overall_status", "UNKNOWN")
+    trigger_type = get_trigger_type()
 
     production_info = {
         "engine": "RAKA AI Production Library",
         "production_id": production_id,
         "product": product_name,
         "created_at": datetime.now(timezone.utc).isoformat(),
+        "trigger_type": trigger_type,
         "total_prompts": len(prompts),
         "quality_control_status": status,
         "archive_status": "SAVED"
@@ -150,6 +169,7 @@ def main():
     print(f"Product       : {product_name}")
     print(f"Prompts       : {len(prompts)}")
     print(f"QC Status     : {status}")
+    print(f"Trigger       : {trigger_type}")
     print(f"Archive       : {archive_folder}")
     print("Status        : SUCCESS")
 
