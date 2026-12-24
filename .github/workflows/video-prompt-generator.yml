@@ -17,6 +17,7 @@ on:
       - 'production_dashboard.py'
       - 'flow_bridge.py'
       - 'video_tracker.py'
+      - 'scheduler_guard.py'
       - '.github/workflows/video-prompt-generator.yml'
 
 permissions:
@@ -37,28 +38,40 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Check Daily Production Schedule
+        id: schedule_guard
+        run: python scheduler_guard.py
+
       - name: Generate Video Campaign
+        if: steps.schedule_guard.outputs.skip != 'true'
         run: python video_production.py
 
       - name: Generate Video Prompts
+        if: steps.schedule_guard.outputs.skip != 'true'
         run: python video_prompt_generator.py
 
       - name: Run RAKA Quality Control
+        if: steps.schedule_guard.outputs.skip != 'true'
         run: python quality_control.py
 
       - name: Archive RAKA Production
+        if: steps.schedule_guard.outputs.skip != 'true'
         run: python production_library.py
 
       - name: Run RAKA AI Flow Bridge
+        if: steps.schedule_guard.outputs.skip != 'true'
         run: python flow_bridge.py
 
       - name: Run RAKA AI Video Tracker
+        if: steps.schedule_guard.outputs.skip != 'true'
         run: python video_tracker.py
 
       - name: Generate Production Dashboard
+        if: steps.schedule_guard.outputs.skip != 'true'
         run: python production_dashboard.py
 
       - name: Save Production Library Permanently
+        if: steps.schedule_guard.outputs.skip != 'true'
         run: |
           git config user.name "RAKA AI Production Bot"
           git config user.email "raka-ai-bot@users.noreply.github.com"
@@ -73,6 +86,7 @@ jobs:
           fi
 
       - name: Upload RAKA Production Results
+        if: steps.schedule_guard.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: RAKA-Production-Results
