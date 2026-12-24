@@ -1,3 +1,4 @@
+
 import json
 import re
 from pathlib import Path
@@ -19,7 +20,7 @@ def safe_slug(name):
 
 
 def main():
-    print("RAKA AI PRODUCTION DASHBOARD")
+    print("RAKA AI PRODUCTION MONITOR")
 
     if not INDEX.exists():
         raise FileNotFoundError("Production index tidak ditemukan.")
@@ -58,9 +59,11 @@ def main():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RAKA AI Production Dashboard</title>
+<title>RAKA AI Production Monitor</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
     margin: 0;
     padding: 20px;
@@ -68,26 +71,38 @@ body {
     color: #f1f5f9;
     font-family: Arial, sans-serif;
 }
-main { max-width: 1000px; margin: auto; }
+
+main {
+    max-width: 1100px;
+    margin: auto;
+}
+
 h1 { margin-bottom: 5px; }
+
+h2 { margin-top: 30px; }
+
 .muted { color: #94a3b8; }
+
 .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
     gap: 12px;
     margin: 22px 0;
 }
+
 .stat, .card {
     background: #1e293b;
     border: 1px solid #334155;
     border-radius: 12px;
     padding: 16px;
 }
+
 .stat strong {
     display: block;
     font-size: 27px;
     margin-top: 8px;
 }
+
 input, select {
     width: 100%;
     padding: 13px;
@@ -98,11 +113,15 @@ input, select {
     color: white;
     font-size: 15px;
 }
+
 .card { margin-bottom: 12px; }
+
 .card h3 { overflow-wrap: anywhere; }
+
 .status { color: #34d399; font-weight: bold; }
 .pending { color: #fbbf24; }
 .fail { color: #f87171; }
+
 .progress {
     height: 9px;
     background: #334155;
@@ -110,36 +129,118 @@ input, select {
     overflow: hidden;
     margin: 10px 0;
 }
+
 .bar {
     height: 100%;
     background: #10b981;
 }
+
 .links {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 14px;
 }
+
 a { color: #7dd3fc; }
-.empty { padding: 25px; text-align: center; }
+
+.empty {
+    padding: 25px;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.daily-row {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 13px;
+    margin-bottom: 9px;
+    border-radius: 9px;
+}
+
+.daily-bar {
+    height: 8px;
+    background: #334155;
+    border-radius: 10px;
+    margin-top: 9px;
+    overflow: hidden;
+}
+
+.daily-fill {
+    height: 100%;
+    background: #38bdf8;
+}
+
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>RAKA AI Production Dashboard</h1>
-<p class="muted">Production History & Video Tracking</p>
+<p class="muted">Daily Production Monitoring System</p>
 
 <section class="stats">
-<div class="stat">Total Produksi<strong id="total">0</strong></div>
-<div class="stat">Total Produk<strong id="products">0</strong></div>
-<div class="stat">Total Prompt<strong id="prompts">0</strong></div>
-<div class="stat">Video Selesai<strong id="completed">0</strong></div>
-<div class="stat">Video Pending<strong id="pending">0</strong></div>
-<div class="stat">Penyelesaian<strong id="percentage">0%</strong></div>
+
+<div class="stat">
+Total Produksi
+<strong id="total">0</strong>
+</div>
+
+<div class="stat">
+Produksi Hari Ini
+<strong id="today">0</strong>
+</div>
+
+<div class="stat">
+Total Produk
+<strong id="products">0</strong>
+</div>
+
+<div class="stat">
+Total Prompt
+<strong id="prompts">0</strong>
+</div>
+
+<div class="stat">
+QC PASS
+<strong id="qcpass">0</strong>
+</div>
+
+<div class="stat">
+QC FAIL
+<strong id="qcfail">0</strong>
+</div>
+
+<div class="stat">
+Video Selesai
+<strong id="completed">0</strong>
+</div>
+
+<div class="stat">
+Video Pending
+<strong id="pending">0</strong>
+</div>
+
+<div class="stat">
+Penyelesaian Video
+<strong id="percentage">0%</strong>
+</div>
+
 </section>
 
-<h2>Riwayat Produksi</h2>
-<input id="search" placeholder="Cari nama produk atau nomor produksi...">
+<h2>Produksi Terakhir</h2>
+<div class="card" id="latest">
+Belum ada data produksi.
+</div>
+
+<h2>Riwayat Produksi Harian</h2>
+<div id="daily-history"></div>
+
+<h2>Daftar Arsip Produksi</h2>
+
+<input id="search"
+placeholder="Cari nama produk atau nomor produksi...">
 
 <select id="filter">
 <option value="">Semua Status</option>
@@ -151,14 +252,30 @@ a { color: #7dd3fc; }
 </select>
 
 <div id="results"></div>
+
 <p class="muted">RAKA AI Production Library</p>
-</main>
 
 <script id="production-data" type="application/json">__DATA__</script>
+
 <script>
 const data = JSON.parse(
     document.getElementById("production-data").textContent
 );
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function dateKey(value) {
+    if (!value) return "Tanggal tidak tersedia";
+    return String(value).substring(0, 10);
+}
 
 const products = new Set(data.map(x => x.product));
 
@@ -170,28 +287,92 @@ const pending = data.reduce(
     (sum, x) => sum + Number(x.video_status.pending || 0), 0
 );
 
+const qcPass = data.filter(
+    x => x.quality_control_status === "PASS"
+).length;
+
+const qcFail = data.filter(
+    x => x.quality_control_status === "FAIL"
+).length;
+
 const totalVideos = completed + pending;
+
 const percentage = totalVideos
     ? Math.round(completed / totalVideos * 100)
     : 0;
 
+const today = new Date().toLocaleDateString("en-CA");
+
+const todayCount = data.filter(
+    x => dateKey(x.created_at) === today
+).length;
+
 document.getElementById("total").textContent = data.length;
+document.getElementById("today").textContent = todayCount;
 document.getElementById("products").textContent = products.size;
+
 document.getElementById("prompts").textContent =
     data.reduce((sum, x) => sum + Number(x.total_prompts || 0), 0);
+
+document.getElementById("qcpass").textContent = qcPass;
+document.getElementById("qcfail").textContent = qcFail;
 document.getElementById("completed").textContent = completed;
 document.getElementById("pending").textContent = pending;
 document.getElementById("percentage").textContent = percentage + "%";
 
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    }[c]));
+// Produksi terakhir
+
+const sorted = data.slice().sort((a, b) =>
+    String(b.created_at || "").localeCompare(
+        String(a.created_at || "")
+    )
+);
+
+if (sorted.length) {
+    const last = sorted[0];
+
+    document.getElementById("latest").innerHTML =
+        "<strong>" + escapeHTML(last.production_id) + "</strong>" +
+        "<p>Produk: " + escapeHTML(last.product) + "</p>" +
+        "<p>Tanggal: " + escapeHTML(last.created_at) + "</p>" +
+        "<p>Status QC: " +
+        escapeHTML(last.quality_control_status) + "</p>";
 }
+
+// Riwayat produksi berdasarkan tanggal
+
+const daily = {};
+
+data.forEach(x => {
+    const date = dateKey(x.created_at);
+    daily[date] = (daily[date] || 0) + 1;
+});
+
+const dailyEntries = Object.entries(daily)
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .slice(0, 14);
+
+const maxDaily = Math.max(
+    1,
+    ...dailyEntries.map(x => x[1])
+);
+
+document.getElementById("daily-history").innerHTML =
+    dailyEntries.length
+    ? dailyEntries.map(([date, count]) => `
+        <div class="daily-row">
+            <strong>${escapeHTML(date)}</strong>
+            <span> — ${count} produksi</span>
+            <div class="daily-bar">
+                <div class="daily-fill"
+                     style="width:${count / maxDaily * 100}%">
+                </div>
+            </div>
+        </div>
+    `).join("")
+    : '<div class="empty">Belum ada riwayat produksi.</div>';
+
+// Daftar arsip
 
 function render() {
     const query = document.getElementById("search")
@@ -230,7 +411,9 @@ function render() {
 
         const completed = Number(x.video_status.completed || 0);
         const pending = Number(x.video_status.pending || 0);
-        const percent = Math.round(completed / 4 * 100);
+        const percent = Math.max(0, Math.min(
+            100, Math.round(completed / 4 * 100)
+        ));
 
         const videoStatus = escapeHTML(
             x.video_status.overall_status
@@ -248,7 +431,8 @@ function render() {
 
         for (let i = 1; i <= 4; i++) {
             links += '<a href="' + base +
-                '/prompts/video_prompt_' + i + '.json">Prompt ' + i + '</a>';
+                '/prompts/video_prompt_' + i + '.json">Prompt ' +
+                i + '</a>';
         }
 
         return `
@@ -270,8 +454,11 @@ function render() {
 
 document.getElementById("search").addEventListener("input", render);
 document.getElementById("filter").addEventListener("change", render);
+
 render();
 </script>
+
+</main>
 </body>
 </html>
 """
@@ -283,8 +470,7 @@ render();
 
     print("==============================")
     print(f"Total productions: {total}")
-    print(f"Total products: {len(set(x['product'] for x in productions))}")
-    print("Dashboard generated successfully")
+    print("Production monitor generated successfully")
     print(f"Location: {DASHBOARD}")
 
 
