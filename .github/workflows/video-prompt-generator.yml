@@ -1,7 +1,12 @@
+
 name: RAKA AI Video Prompt Generator
 
 on:
   workflow_dispatch:
+
+  schedule:
+    - cron: '0 0 * * *'
+
   push:
     paths:
       - 'campaign.json'
@@ -9,10 +14,10 @@ on:
       - 'video_prompt_generator.py'
       - 'quality_control.py'
       - 'production_library.py'
-      - '.github/workflows/video-prompt-generator.yml'
       - 'production_dashboard.py'
       - 'flow_bridge.py'
       - 'video_tracker.py'
+      - '.github/workflows/video-prompt-generator.yml'
 
 permissions:
   contents: write
@@ -52,7 +57,7 @@ jobs:
 
       - name: Generate Production Dashboard
         run: python production_dashboard.py
-      
+
       - name: Save Production Library Permanently
         run: |
           git config user.name "RAKA AI Production Bot"
@@ -77,6 +82,5 @@ jobs:
             output/quality_report.json
             production_library/
             output/videos/
-            production_library/
           if-no-files-found: error
           retention-days: 90
