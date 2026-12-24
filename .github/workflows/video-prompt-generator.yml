@@ -44,15 +44,15 @@ jobs:
       - name: Archive RAKA Production
         run: python production_library.py
 
-      - name: Generate Production Dashboard
-        run: python production_dashboard.py
-
       - name: Run RAKA AI Flow Bridge
         run: python flow_bridge.py
 
       - name: Run RAKA AI Video Tracker
         run: python video_tracker.py
 
+      - name: Generate Production Dashboard
+        run: python production_dashboard.py
+      
       - name: Save Production Library Permanently
         run: |
           git config user.name "RAKA AI Production Bot"
