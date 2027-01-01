@@ -1,0 +1,10 @@
+{
+  "video_number": 4,
+  "product": "Produk Affiliate Pilihan",
+  "duration": "10 seconds",
+  "aspect_ratio": "9:16",
+  "resolution": "720p",
+  "style": "UGC realistis, cepat, menarik",
+  "target_audience": "Pengguna media sosial Indonesia",
+  "google_flow_prompt": "\nCreate a realistic 10-second vertical 9:16 UGC affiliate video.\n\nProduct: Produk Affiliate Pilihan\n\nOpening hook: Kalau kamu sedang mencari produk seperti ini, simak!\n\nScene 1 (0-3 seconds):\nPresenter delivers a strong curiosity hook.\n\nScene 2 (3-7 seconds) - PRODUCT INTRODUCTION:\nShow the product clearly with natural hand movements.\nKeep the original product packaging, logo, colors and shape unchanged.\n\nScene 3 (7-10 seconds) - CALL TO ACTION:\nPresenter delivers a natural affiliate call to action.\n\nVisual style: UGC realistis, cepat, menarik.\nNatural lighting, realistic smartphone camera,\nclear Indonesian speech, accurate lip synchronization.\nNo exaggerated claims, no invented product specifications.\n720p quality.\n"
+}

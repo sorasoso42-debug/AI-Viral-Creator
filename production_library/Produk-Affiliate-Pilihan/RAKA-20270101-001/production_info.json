@@ -1,0 +1,10 @@
+{
+    "engine": "RAKA AI Production Library",
+    "production_id": "RAKA-20270101-001",
+    "product": "Produk Affiliate Pilihan",
+    "created_at": "2027-01-01T04:27:28.721288+00:00",
+    "trigger_type": "scheduled",
+    "total_prompts": 4,
+    "quality_control_status": "PASS",
+    "archive_status": "SAVED"
+}
