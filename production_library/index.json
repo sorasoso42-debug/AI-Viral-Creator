@@ -1,6 +1,6 @@
 {
     "engine": "RAKA AI Production Library",
-    "total_productions": 24,
+    "total_productions": 25,
     "productions": [
         {
             "engine": "RAKA AI Production Library",
@@ -228,7 +228,17 @@
             "total_prompts": 4,
             "quality_control_status": "PASS",
             "archive_status": "SAVED"
+        },
+        {
+            "engine": "RAKA AI Production Library",
+            "production_id": "RAKA-20270102-001",
+            "product": "Produk Affiliate Pilihan",
+            "created_at": "2027-01-02T03:56:27.628436+00:00",
+            "trigger_type": "scheduled",
+            "total_prompts": 4,
+            "quality_control_status": "PASS",
+            "archive_status": "SAVED"
         }
     ],
-    "last_production": "RAKA-20270101-001"
+    "last_production": "RAKA-20270102-001"
 }
